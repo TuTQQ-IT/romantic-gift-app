@@ -1,0 +1,746 @@
+:root {
+  /* Same value as FALLBACK_COLOUR in config.js */
+  --fallback-colour: #3b0a1a;
+  /* Height of the middle of the gift box on the Start_Screen. The opening
+     effect on the Gift_Screen starts from the same point. */
+  --gift-origin-y: calc(50% - 24px);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--fallback-colour);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* Screens: fixed to the Viewport. The Gift_Screen replaces the Start_Screen at
+   once; the opening effect (.gift-reveal) only plays on top of it. */
+.start-screen,
+.gift-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Start screen: a green gift box that opens. */
+.start-screen {
+  --gift-green-pale: #d9ffc4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  background: var(--fallback-colour);
+  color: #fff;
+}
+
+/* Soft green light behind the box. It breathes while the gift waits and
+   swells when the gift opens. */
+.start-screen::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: var(--gift-origin-y);
+  width: 90vmin;
+  height: 90vmin;
+  margin: -45vmin 0 0 -45vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(104, 230, 46, 0.34) 0%,
+    rgba(104, 230, 46, 0.12) 38%,
+    rgba(104, 230, 46, 0) 68%
+  );
+  pointer-events: none;
+  animation: start-glow 4s ease-in-out infinite;
+}
+
+/* The one Start_Control: the gift box itself. It has no visible text. */
+.start-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 1.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.start-button:focus-visible {
+  outline: 3px solid var(--gift-green-pale);
+  outline-offset: 4px;
+}
+
+.start-button:disabled {
+  cursor: default;
+}
+
+.gift-box {
+  display: block;
+  width: clamp(120px, 34vmin, 220px);
+  aspect-ratio: 1;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgba(104, 230, 46, 0.45));
+  animation: gift-bob 3.2s ease-in-out infinite;
+  transition: scale 0.25s ease;
+}
+
+/* Parts of the box move round their own bottom edge. */
+.gift-lid,
+.gift-body,
+.gift-light {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.gift-lid {
+  animation: gift-peek 4.5s ease-in-out infinite;
+}
+
+.gift-light {
+  opacity: 0;
+  animation: gift-light-peek 4.5s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .start-button:not(:disabled):hover .gift-box {
+    scale: 1.06;
+  }
+}
+
+.start-button:not(:disabled):active .gift-box {
+  scale: 0.97;
+}
+
+/* Opening: the lid flies off, light pours out and the glow swells. This state
+   only lasts until the Song starts (usually well under a second, 8 s at most); .gift-reveal on the
+   Gift_Screen carries the effect on from there. */
+.is-opening::before {
+  animation: start-glow-open 0.6s ease-out both;
+}
+
+.is-opening .gift-lid {
+  animation: gift-lid-open 0.55s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.is-opening .gift-light {
+  animation: gift-light-open 0.45s ease-out both;
+}
+
+.is-opening .gift-body {
+  animation: gift-body-pop 0.45s ease-out both;
+}
+
+/* Keeps its height when empty, so the box does not jump when the sign appears. */
+.start-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.75rem;
+}
+
+.opening-sign {
+  margin: 0;
+  padding: 0 1.25rem;
+  color: var(--gift-green-pale);
+  font-size: clamp(1rem, 4.5vw, 1.25rem);
+  text-align: center;
+}
+
+@keyframes start-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes start-glow-open {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes gift-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+/* Every few seconds the lid lifts a little and some light slips out. */
+@keyframes gift-peek {
+  0%,
+  62%,
+  88%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  72% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+  80% {
+    transform: translateY(-2px) rotate(2deg);
+  }
+}
+
+@keyframes gift-light-peek {
+  0%,
+  62%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  74% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes gift-lid-open {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(-10px, -46px) rotate(-24deg);
+  }
+}
+
+@keyframes gift-light-open {
+  from {
+    opacity: 0;
+    transform: scaleY(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes gift-body-pop {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.06, 0.92);
+  }
+}
+
+/* Opening effect on the Gift_Screen: a burst of light, two rings and a spray
+   of hearts from where the gift box was. It plays once; GiftReveal.jsx removes
+   it after GIFT_REVEAL_MS (2400 ms), so nothing here may run longer than that. */
+.gift-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gift-reveal-flash,
+.gift-reveal-ring,
+.gift-burst-heart {
+  position: absolute;
+  left: 50%;
+  top: var(--gift-origin-y);
+}
+
+.gift-reveal-flash {
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(182, 255, 143, 0.85) 18%,
+    rgba(104, 230, 46, 0.45) 42%,
+    rgba(104, 230, 46, 0) 70%
+  );
+  animation: gift-flash 1.6s ease-out both;
+}
+
+.gift-reveal-ring {
+  width: 40vmin;
+  height: 40vmin;
+  margin: -20vmin 0 0 -20vmin;
+  box-sizing: border-box;
+  border: 2px solid rgba(140, 242, 90, 0.9);
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px rgba(104, 230, 46, 0.7),
+    inset 0 0 24px rgba(104, 230, 46, 0.4);
+  animation: gift-ring 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.gift-reveal-ring + .gift-reveal-ring {
+  animation-delay: 0.22s;
+}
+
+/* Where each heart flies to is set inline by GiftReveal.jsx. */
+.gift-burst-heart {
+  line-height: 1;
+  text-shadow: 0 0 10px currentColor;
+  animation: gift-burst var(--burst-duration, 1.5s) cubic-bezier(0.16, 0.8, 0.3, 1) var(--burst-delay, 0s) both;
+}
+
+@keyframes gift-flash {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.15);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@keyframes gift-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+@keyframes gift-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--burst-x, 0vmin)), calc(-50% + var(--burst-y, 0vmin))) scale(1.1)
+      rotate(var(--burst-spin, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-screen::before,
+  .is-opening::before,
+  .gift-box,
+  .gift-lid,
+  .gift-light,
+  .is-opening .gift-lid,
+  .is-opening .gift-light,
+  .is-opening .gift-body {
+    animation: none;
+  }
+
+  .gift-box {
+    transition: none;
+  }
+
+  /* The open box is shown as a still picture. */
+  .is-opening .gift-lid {
+    transform: translate(-10px, -46px) rotate(-24deg);
+  }
+
+  .is-opening .gift-light {
+    opacity: 1;
+  }
+
+  .gift-reveal {
+    display: none;
+  }
+}
+
+/* Gift screen */
+.photo-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fallback-colour);
+  z-index: 0;
+}
+
+/* --photo-fade (the length of the page cross-fade) is set on .photo-background
+   by PhotoBackground.jsx, from PHOTO_FADE_MS. */
+
+/* Backdrop: the first photo of the page, enlarged, blurred and darkened.
+   It stays still and only cross-fades, so the framed photos keep the focus. */
+.photo-backdrop {
+  position: absolute;
+  inset: -6%;
+  display: block;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.62) saturate(1.15);
+  will-change: opacity;
+}
+
+.photo-backdrop-in {
+  z-index: 1;
+  animation: photo-fade-in var(--photo-fade) ease-in-out both;
+}
+
+/* The old backdrop stays underneath until the new one has covered it. */
+.photo-backdrop-out {
+  z-index: 0;
+}
+
+@keyframes photo-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A frame arrives softly: it fades in while rising a little. */
+@keyframes photo-frame-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes photo-frame-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+
+/* A barely visible float, so a page that stays on screen still feels alive. */
+@keyframes photo-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+/* Framed photos at their natural size (scaled down only to fit the screen).
+   One page of frames is shown at a time; pages cross-fade in place. */
+.photo-frames {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.photo-page {
+  position: absolute;
+  inset: 0;
+}
+
+/* Position and size are written inline by PhotoBackground. The transition only
+   plays when the layout of the same page changes (a late photo, a resize). */
+.photo-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    transform 0.9s ease,
+    width 0.9s ease,
+    height 0.9s ease;
+}
+
+.photo-frame {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  background: linear-gradient(145deg, #fffaf6, #f7e3ea);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 14px 40px rgba(20, 0, 10, 0.55),
+    0 0 36px rgba(255, 120, 165, 0.35);
+  rotate: var(--tilt, 0deg);
+  animation:
+    photo-frame-in var(--photo-fade) cubic-bezier(0.22, 0.61, 0.36, 1) var(--stagger, 0s) both,
+    photo-float 9s ease-in-out calc(var(--stagger, 0s) + var(--photo-fade)) infinite alternate;
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(120, 20, 60, 0.15);
+}
+
+/* The leaving page fades out a little faster than the new one fades in. */
+.photo-page-out .photo-frame {
+  animation:
+    photo-frame-out 2600ms ease-in both,
+    photo-float 9s ease-in-out calc(var(--stagger, 0s) + var(--photo-fade)) infinite alternate;
+}
+/* Romantic finish layers, above the photos and below the music bar. */
+.photo-tint,
+.photo-glow,
+.photo-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.photo-tint {
+  z-index: 2;
+  background: linear-gradient(160deg, rgba(255, 140, 180, 0.2), rgba(120, 20, 60, 0.28));
+  mix-blend-mode: soft-light;
+}
+
+.photo-glow {
+  z-index: 3;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 190, 210, 0.35), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(255, 120, 160, 0.3), transparent 50%);
+  mix-blend-mode: screen;
+  animation: photo-glow-breathe 7s ease-in-out infinite;
+}
+
+.photo-vignette {
+  z-index: 4;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(30, 0, 12, 0.55) 100%);
+}
+
+@keyframes photo-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-backdrop-in,
+  .photo-frame,
+  .photo-page-out .photo-frame,
+  .photo-glow {
+    animation: none;
+  }
+
+  /* No fades: the old page goes at once and the new one is simply there. */
+  .photo-page-out,
+  .photo-backdrop-out {
+    display: none;
+  }
+
+  .photo-slot {
+    transition: none;
+  }
+}
+
+/* Music strip: the bottom of the Gift_Screen belongs to the music bar and the
+   photos stay above it. musicZone.js repeats these numbers; keep them in sync. */
+.gift-screen {
+  --bar-width: min(62vw, 900px);
+  --bar-height: calc(var(--bar-width) * 32 / 246); /* viewBox of MusicBarArt */
+  --bar-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  --music-zone: calc(var(--bar-bottom) + var(--bar-height) + 14px);
+}
+
+/* Invisible: it has no background and no line, so the photo background shows
+   through behind the music bar. It only marks the space kept free for the bar,
+   and PhotoBackground measures its height. */
+.music-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--music-zone);
+  pointer-events: none;
+}
+
+/* Music_Bar: a long line of bars centred in the music strip. The element
+   itself never moves or changes size: the bars stand on a fixed baseline and
+   the component only writes their tops on every animation frame. */
+.music-bar {
+  position: absolute;
+  bottom: var(--bar-bottom);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: var(--bar-width);
+  aspect-ratio: 246 / 32;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.music-bar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Song error message: just above the music strip, in front of the background */
+.song-error {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--music-zone) + 0.75rem);
+  z-index: 2;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  text-align: center;
+}
+
+/* Small hearts rising from the bottom to the top, behind the photo frames. */
+.floating-hearts {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -2em;
+  line-height: 1;
+  opacity: 0;
+  text-shadow: 0 0 10px currentColor;
+  animation-name: heart-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes heart-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6) rotate(-8deg);
+  }
+  10% {
+    opacity: var(--float-opacity, 0.6);
+  }
+  50% {
+    transform: translate(calc(var(--float-sway, 30px) * -0.6), -55vh) scale(1) rotate(8deg);
+  }
+  90% {
+    opacity: var(--float-opacity, 0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--float-sway, 30px), -112vh) scale(1.15) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-hearts {
+    display: none;
+  }
+}
+
+/* Phones and small windows */
+@media (max-width: 600px) {
+  .floating-heart:nth-child(even) {
+    display: none; /* fewer hearts on phones */
+  }
+
+  .start-screen {
+    gap: 1rem;
+  }
+
+  /* Smaller frames and lighter shadows so photos get more of the screen.
+     Frame padding itself is set inline by PhotoBackground. */
+  .photo-frame {
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 8px 22px rgba(20, 0, 10, 0.5),
+      0 0 22px rgba(255, 120, 165, 0.3);
+  }
+
+  .photo-backdrop {
+    filter: blur(18px) brightness(0.62) saturate(1.15);
+  }
+
+  .song-error {
+    font-size: 0.9rem;
+  }
+}
+
+/* Landscape phones: very little height, so a shorter bar and a lower strip,
+   and a smaller gift box. */
+@media (max-height: 480px) {
+  .gift-screen {
+    --bar-width: min(44vw, 520px);
+  }
+
+  .start-screen {
+    gap: 0.5rem;
+  }
+
+  .start-button {
+    padding: 0.5rem 1rem;
+  }
+
+  .gift-box {
+    width: clamp(90px, 28vmin, 140px);
+  }
+}
