@@ -4,6 +4,7 @@ import {
   DESKTOP_SIDE_MAX,
   FRAME_BORDER,
   FRAME_GAP,
+  MAX_PER_ROW,
   SCREEN_MARGIN,
   fitScale,
   layoutRow,
@@ -33,10 +34,12 @@ describe('layoutRow', () => {
     expect(items[0].innerH).toBe(400);
   });
 
-  it('shows three small photos together when they fit', () => {
+  it('shows two small photos together when they fit, and never more than two', () => {
     const photo = { w: 400, h: 500 };
-    const { count, scale } = layoutRow([photo, photo, photo, photo], screen);
-    expect(count).toBe(3);
+    expect(MAX_PER_ROW).toBe(2);
+    const { count, scale, items } = layoutRow([photo, photo, photo, photo], screen);
+    expect(count).toBe(2);
+    expect(items).toHaveLength(2);
     expect(scale).toBe(1);
   });
 

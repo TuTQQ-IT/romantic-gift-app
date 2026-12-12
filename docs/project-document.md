@@ -51,7 +51,7 @@ Proposed success measures. These are not yet agreed with the owner.
 
 - A start screen with one control, drawn as a gift box.
 - Playing one song, which repeats when it ends.
-- Photos in frames, one to three at a time, changing as pages.
+- Photos in frames, one or two at a time, changing as pages.
 - A music bar that shows the frequencies of the song.
 - Decoration: small green hearts that float upward, and a burst of light and hearts when the gift opens.
 - Layouts for phone and desktop screens.
@@ -117,8 +117,8 @@ There is no way back to the start screen and no retry for the song. Reloading th
 
 | ID | Requirement | Spec |
 |----|-------------|------|
-| FR-09 | Photos are shown one, two or three at a time, each in its own frame. A photo keeps its shape, is never cropped and is never shown larger than its original size. | 4.1, 4.2, 4.9 |
-| FR-10 | A second or third photo joins the row only if every photo stays at least 70% of the size it would have alone. | Added |
+| FR-09 | Photos are shown one or two at a time, each in its own frame. A photo keeps its shape, is never cropped and is never shown larger than its original size. | 4.1, 4.2, 4.9 |
+| FR-10 | A second photo joins the row only if both photos stay at least 70% of the size it would have alone. | Added |
 | FR-11 | When more photos are loaded than are on screen, the page of photos changes every 10 seconds, and after the last page the first one is shown again. When all photos fit on one page, the page does not change. | 4.3 to 4.5 |
 | FR-12 | A new page fades in over 3.5 seconds while the old page fades out. Frames arrive one after another, 0.6 seconds apart. | 4.12 |
 | FR-13 | A photo that fails to load is skipped for the rest of the visit. If every photo fails, a single dark red colour fills the screen. | 4.6 to 4.8 |
@@ -157,7 +157,7 @@ There is no way back to the start screen and no retry for the song. Reloading th
 | Longest wait for the song to start | 8 seconds | `START_TIMEOUT_MS` in `src/config.js` |
 | Time each page of photos is shown | 10 seconds | `PHOTO_INTERVAL_MS` in `src/config.js` |
 | Fade-in of a new page | 3.5 seconds | `PHOTO_FADE_MS` in `src/components/PhotoBackground.jsx` |
-| Most photos on one page | 3 | `MAX_PER_ROW` in `src/logic/photoLayout.js` |
+| Most photos on one page | 2 | `MAX_PER_ROW` in `src/logic/photoLayout.js` |
 | Smallest size of a photo in a shared row | 70% of its size alone | `MIN_SHRINK_RATIO` in `src/logic/photoLayout.js` |
 | Desktop side margin | 10% of the width, up to 240 px, from 1024 px wide | `DESKTOP_*` values in `src/logic/photoLayout.js` |
 | Phone layout | Used up to 600 px wide or 480 px tall: frame border 8 px, gap 12 px, margin 14 px | `COMPACT_*` values in `src/components/PhotoBackground.jsx` |
@@ -224,7 +224,7 @@ None of these has been run. Each needs a real browser, and checks 9 and 10 need 
 | 3 | Listen to the end of the song. | The song starts again. |
 | 4 | Look at the photos. | Each photo is in a frame, whole and not stretched. No frame covers the music bar. |
 | 5 | Open the page in a narrow window (under 600 px). | One photo is shown at a time. After 10 seconds the next one fades in slowly. |
-| 6 | Open the page on a wide screen (1024 px or more). | The photos have clear margins on the left and right. Landscape photos, such as the three now in the project, are shown one at a time. Portrait photos are shown two or three side by side. |
+| 6 | Open the page on a wide screen (1024 px or more). | The photos have clear margins on the left and right. Landscape photos, such as the three now in the project, are shown one at a time. Portrait photos are shown two side by side. |
 | 7 | Watch the music bar during a part with strong bass, then a part with high notes. | The left bars move with the bass and the right bars with the high notes. The bottoms of the bars do not move. |
 | 8 | Change the window size or turn the phone. | The frames move to fit the new size within about a second. |
 | 9 | Open the page on a phone using mobile data. | The song starts within 8 seconds of the tap. |
@@ -280,7 +280,7 @@ All code paths are under `src/`.
 | Start screen | The first screen, with the gift box. No sound plays here. |
 | Gift screen | The main screen, with the photos and the music bar. |
 | Frame | The bordered box that holds one photo. |
-| Page | The group of one to three frames shown at one time. |
+| Page | The group of one or two frames shown at one time. |
 | Music bar | The row of 61 bars at the bottom of the gift screen. |
 | Band | The range of pitch that one bar shows. |
 | Visualizer card | A separate screen at `?visualizer`, not part of the gift flow. |

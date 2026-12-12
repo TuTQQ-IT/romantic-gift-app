@@ -6,7 +6,7 @@
 export const FRAME_BORDER = 12; // px of frame on every side of a photo
 export const FRAME_GAP = 28; // px between frames
 export const SCREEN_MARGIN = 56; // px kept free around the row
-export const MAX_PER_ROW = 3;
+export const MAX_PER_ROW = 2; // most photos on one page
 export const MIN_SHRINK_RATIO = 0.7; // a row of k must keep >= 70% of the single-photo scale
 
 // Laptop and desktop screens keep more free space left and right of the row.

@@ -78,18 +78,33 @@ describe('PhotoBackground', () => {
   });
 
   it('keeps wider side margins on a laptop or desktop screen', () => {
-    const three = ['a.jpg', 'b.jpg', 'c.jpg'];
-    const { container } = render(<PhotoBackground photoUrls={three} active={true} />);
+    const { container } = render(<PhotoBackground photoUrls={urls} active={true} />);
+    // A wide photo: on this screen its size is limited by the side margins.
+    created.forEach((img) => {
+      img.naturalWidth = 1600;
+      img.naturalHeight = 800;
+    });
     loadAll();
     const margin = sideMargin(1920);
     expect(margin).toBeGreaterThan(SCREEN_MARGIN);
     const slots = [...container.querySelectorAll('.photo-slot')];
-    expect(slots).toHaveLength(3);
-    for (const slot of slots) {
-      const x = Number(/translate\(([-\d.]+)px/.exec(slot.style.transform)[1]);
-      expect(x).toBeGreaterThanOrEqual(margin - 0.01);
-      expect(x + parseFloat(slot.style.width)).toBeLessThanOrEqual(1920 - margin + 0.01);
-    }
+    expect(slots).toHaveLength(1);
+    const x = Number(/translate\(([-\d.]+)px/.exec(slots[0].style.transform)[1]);
+    expect(x).toBeCloseTo(margin, 1);
+    expect(x + parseFloat(slots[0].style.width)).toBeCloseTo(1920 - margin, 1);
+  });
+
+  it('never shows more than two photos on one page', () => {
+    const three = ['a.jpg', 'b.jpg', 'c.jpg'];
+    const { container } = render(<PhotoBackground photoUrls={three} active={true} />);
+    loadAll();
+    expect(frameSrcs(container)).toEqual(['a.jpg', 'b.jpg']);
+
+    // The last page holds the one photo that is left; then the first page returns.
+    wait(PHOTO_INTERVAL_MS);
+    expect(frameSrcs(container)).toEqual(['c.jpg']);
+    wait(PHOTO_INTERVAL_MS);
+    expect(frameSrcs(container)).toEqual(['a.jpg', 'b.jpg']);
   });
 
   it('adds a photo that loads later to the same page, without a page change', () => {
@@ -137,14 +152,14 @@ describe('PhotoBackground', () => {
     const four = ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'];
     const { container } = render(<PhotoBackground photoUrls={four} active={true} />);
     loadAll();
-    expect(frameSrcs(container)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
+    expect(frameSrcs(container)).toEqual(['a.jpg', 'b.jpg']);
 
     wait(PHOTO_INTERVAL_MS);
-    expect(frameSrcs(container)).toEqual(['d.jpg']);
-    expect(leavingSrcs(container)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
+    expect(frameSrcs(container)).toEqual(['c.jpg', 'd.jpg']);
+    expect(leavingSrcs(container)).toEqual(['a.jpg', 'b.jpg']);
 
     wait(PHOTO_INTERVAL_MS);
-    expect(frameSrcs(container)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
+    expect(frameSrcs(container)).toEqual(['a.jpg', 'b.jpg']);
   });
 
   it('shows no photo and keeps the colour box when all photos fail', () => {
