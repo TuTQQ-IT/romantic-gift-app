@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 // The overlay is removed after this long. Every animation in it (the hearts
 // below, and the flash and rings in styles.css) must have ended by then.
-export const GIFT_REVEAL_MS = 2400;
+export const GIFT_REVEAL_MS = 4800;
 export const BURST_COUNT = 18;
 
 const COLOURS = ['#68e62e', '#8cf25a', '#b6ff8f', '#4fd11a', '#d9ffc4'];
@@ -27,8 +27,8 @@ export function buildBurst(count = BURST_COUNT) {
       dx: round2(Math.cos(angle) * distance), // vmin
       dy: round2(Math.sin(angle) * distance), // vmin
       size: 14 + (i % 3) * 8, // px
-      delay: round2((i % 5) * 0.04), // s
-      duration: round2(1.3 + (i % 4) * 0.15), // s
+      delay: round2((i % 5) * 0.09), // s
+      duration: round2(2.8 + (i % 4) * 0.3), // s
       spin: (i % 2 === 0 ? 1 : -1) * (20 + (i % 3) * 15), // deg
       colour: COLOURS[i % COLOURS.length],
     });
