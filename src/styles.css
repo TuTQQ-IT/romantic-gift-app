@@ -511,6 +511,8 @@ body {
     0 14px 40px rgba(20, 0, 10, 0.55),
     0 0 36px rgba(255, 120, 165, 0.35);
   rotate: var(--tilt, 0deg);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
   animation:
     photo-frame-in var(--photo-fade) cubic-bezier(0.22, 0.61, 0.36, 1) var(--stagger, 0s) both,
     photo-float 9s ease-in-out calc(var(--stagger, 0s) + var(--photo-fade)) infinite alternate;
@@ -716,8 +718,36 @@ body {
       0 0 22px rgba(255, 120, 165, 0.3);
   }
 
+  /* Phone GPUs struggle with full-screen blur, blend modes and endless
+     animations, so the backdrop blur is smaller and the extras are off. */
   .photo-backdrop {
-    filter: blur(18px) brightness(0.62) saturate(1.15);
+    filter: blur(10px) brightness(0.62) saturate(1.15);
+    transform: translateZ(0);
+  }
+
+  .photo-tint,
+  .photo-glow {
+    mix-blend-mode: normal;
+  }
+
+  .photo-glow {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  .photo-slot {
+    transition: none;
+  }
+}
+
+/* Phones: no endless float on the frames, only the arrive and leave fades. */
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .photo-frame {
+    animation: photo-frame-in var(--photo-fade) cubic-bezier(0.22, 0.61, 0.36, 1) var(--stagger, 0s) both;
+  }
+
+  .photo-page-out .photo-frame {
+    animation: photo-frame-out 2600ms ease-in both;
   }
 
   .song-error {

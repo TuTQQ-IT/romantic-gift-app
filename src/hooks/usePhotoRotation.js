@@ -16,9 +16,16 @@ export function usePhotoRotation(photoUrls, active, stepRef) {
     const images = photoUrls.map((url, index) => {
       const img = new Image();
       img.onload = () => {
-        if (cancelled) return;
-        setSizes((s) => ({ ...s, [index]: { w: img.naturalWidth || 0, h: img.naturalHeight || 0 } }));
-        dispatch({ type: 'PHOTO_LOADED', index });
+        const markLoaded = () => {
+          if (cancelled) return;
+          setSizes((s) => ({ ...s, [index]: { w: img.naturalWidth || 0, h: img.naturalHeight || 0 } }));
+          dispatch({ type: 'PHOTO_LOADED', index });
+        };
+        // Decode before the photo counts as loaded, so the first paint of a
+        // page does not decode a multi-megapixel JPEG on the main thread.
+        // A failed decode is not fatal: the photo still shows, just later.
+        if (typeof img.decode === 'function') img.decode().catch(() => {}).then(markLoaded);
+        else markLoaded();
       };
       img.onerror = () => {
         if (!cancelled) dispatch({ type: 'PHOTO_FAILED', index });
