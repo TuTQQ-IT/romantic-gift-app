@@ -361,36 +361,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .start-screen::before,
-  .is-opening::before,
-  .gift-box,
-  .gift-lid,
-  .gift-light,
-  .is-opening .gift-lid,
-  .is-opening .gift-light,
-  .is-opening .gift-body {
-    animation: none;
-  }
-
-  .gift-box {
-    transition: none;
-  }
-
-  /* The open box is shown as a still picture. */
-  .is-opening .gift-lid {
-    transform: translate(-10px, -46px) rotate(-24deg);
-  }
-
-  .is-opening .gift-light {
-    opacity: 1;
-  }
-
-  .gift-reveal {
-    display: none;
-  }
-}
-
 /* Gift screen */
 .photo-background {
   position: absolute;
@@ -572,25 +542,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .photo-backdrop-in,
-  .photo-frame,
-  .photo-page-out .photo-frame,
-  .photo-glow {
-    animation: none;
-  }
-
-  /* No fades: the old page goes at once and the new one is simply there. */
-  .photo-page-out,
-  .photo-backdrop-out {
-    display: none;
-  }
-
-  .photo-slot {
-    transition: none;
-  }
-}
-
 /* Music strip: the bottom of the Gift_Screen belongs to the music bar and the
    photos stay above it. musicZone.js repeats these numbers; keep them in sync. */
 .gift-screen {
@@ -692,12 +643,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .floating-hearts {
-    display: none;
-  }
-}
-
 /* Phones and small windows */
 @media (max-width: 600px) {
   .floating-heart:nth-child(even) {
@@ -741,7 +686,7 @@ body {
 }
 
 /* Phones: no endless float on the frames, only the arrive and leave fades. */
-@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 600px) {
   .photo-frame {
     animation: photo-frame-in var(--photo-fade) cubic-bezier(0.22, 0.61, 0.36, 1) var(--stagger, 0s) both;
   }

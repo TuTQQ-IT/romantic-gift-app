@@ -142,7 +142,7 @@ There is no way back to the start screen and no retry for the song. Reloading th
 | FR-21 | The song is the first `.mp3` file, by file name, in `src/assets/song/`. The photos are the `.jpg`, `.jpeg` and `.png` files in `src/assets/photos/`, shown in order of file name. Other files in these folders are ignored. | 6.1 to 6.4 |
 | FR-22 | On screens from 320 px to 1920 px wide, nothing needs sideways scrolling. A touch tap and a mouse click both open the gift. | 7.1, 7.2, 7.4 |
 | FR-23 | When the window changes size, the frames are laid out again inside the new window. | 7.3 |
-| FR-24 | With the "reduce motion" setting of the device turned on, the floating hearts, the opening burst and the movement of the frames are turned off. | Added |
+| FR-24 | All animations play even when the "reduce motion" setting of the device is turned on (for example on iPhone). | Changed |
 
 ### Visualizer card
 
@@ -174,7 +174,7 @@ There is no way back to the start screen and no retry for the song. Reloading th
 | Browser support | Written for current browsers that load JavaScript modules. Not tested in any real browser. |
 | Page weight | About 12 MB at the last build: photos 5.9 MB, song 5.7 MB, code 0.25 MB. No target is agreed. |
 | Performance | Not measured. The gift screen draws a full-screen blur, 36 glowing hearts and 61 glowing bars on every frame. |
-| Accessibility | One button with a spoken name. The opening text and the error message are announced by screen readers. Decoration is hidden from them. "Reduce motion" is respected. No formal accessibility review has been done. |
+| Accessibility | One button with a spoken name. The opening text and the error message are announced by screen readers. Decoration is hidden from them. Animations play even with "Reduce motion" turned on. No formal accessibility review has been done. |
 | Privacy | The app collects and sends no data. The three JPEG photos in the project contain no GPS location. Anyone who has the hosted link can see the photos and hear the song. |
 | Security | No user input, no secrets and no outside services. |
 | Quality checks | 132 automated tests in 21 files, ESLint and the production build all pass on the baseline code. The tests do not cover the stylesheet, real layout, animation or real sound. |
@@ -230,7 +230,7 @@ None of these has been run. Each needs a real browser, and checks 9 and 10 need 
 | 9 | Open the page on a phone using mobile data. | The song starts within 8 seconds of the tap. |
 | 10 | Lock the phone during the song, then unlock it. | Record what happens. This is a known gap (R5). |
 | 11 | Build the app with the song folder empty and open it. | After the tap, the gift screen shows "Sorry, the song cannot be played." and the photos are still shown. |
-| 12 | Turn on "reduce motion" on the device and open the page. | No floating hearts, no burst, and the frames do not float. |
+| 12 | Turn on "reduce motion" on the device and open the page. | The floating hearts, the opening burst and the photo fades all still play. |
 | 13 | Use a screen reader on the start screen. | The box is announced as a button named "Open your gift". |
 | 14 | Add `?visualizer` to the address and press Play. | The visualizer card is shown and a beat plays. |
 
